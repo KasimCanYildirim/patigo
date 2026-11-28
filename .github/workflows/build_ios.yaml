@@ -22,7 +22,7 @@ jobs:
       - name: iOS Xcode Projesi Oluştur
         run: |
           mkdir -p build/ios
-          godot --headless --export-release "iOS" build/ios/PatiGo.xcodeproj
+          godot --headless --path pati-go --export-release "iOS" ../build/ios/PatiGo.xcodeproj
 
       - name: İmzasız IPA Paketle
         run: |
