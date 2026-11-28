@@ -1,0 +1,39 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Projeyi Çek
+        uses: actions/checkout@v4
+
+      - name: Godot Kur
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: false
+          include-templates: true
+
+      - name: iOS Xcode Projesi Oluştur
+        run: |
+          mkdir -p build/ios
+          godot --headless --export-release "iOS" build/ios/PatiGo.xcodeproj
+
+      - name: İmzasız IPA Paketle
+        run: |
+          cd build/ios
+          xcodebuild -project PatiGo.xcodeproj -scheme PatiGo -configuration Release -sdk iphoneos CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build
+          mkdir -p Payload
+          cp -r build/Release-iphoneos/PatiGo.app Payload/
+          zip -r PatiGo.ipa Payload
+
+      - name: IPA Dosyasını Yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: PatiGo-IPA
+          path: build/ios/PatiGo.ipa

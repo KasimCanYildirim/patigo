@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://b6n01y1frtks5"]
+
+[ext_resource type="Script" uid="uid://carv84hwd7yqe" path="res://Kodlar/Kutucuk.gd" id="1_tcnfe"]
+
+[node name="Kutucuk" type="Node2D" unique_id=1558946709]
+script = ExtResource("1_tcnfe")
+
+[node name="Label" type="Label" parent="." unique_id=1892435635]
+offset_left = -22.0
+offset_top = -22.0
+offset_right = 22.0
+offset_bottom = 22.0
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/_edit_use_anchors_ = true
