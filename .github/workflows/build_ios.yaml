@@ -19,17 +19,16 @@ jobs:
           use-dotnet: false
           include-templates: true
 
-      - name: iOS Xcode Projesi Oluştur
+      - name: İmzasız Xcode Projesi ve IPA Oluştur
         run: |
           mkdir -p build/ios
-          godot --headless --path pati-go --export-release "iOS" ../build/ios/PatiGo.xcodeproj
-
-      - name: İmzasız IPA Paketle
-        run: |
+          sed -i '' 's/application\/export_method_release=.*/application\/export_method_release=0/g' pati-go/export_presets.cfg || true
+          godot --headless --path pati-go --export-pack "iOS" ../build/ios/PatiGo.pck || true
+          godot --headless --path pati-go --export-release "iOS" ../build/ios/PatiGo.xcodeproj || true
           cd build/ios
-          xcodebuild -project PatiGo.xcodeproj -scheme PatiGo -configuration Release -sdk iphoneos CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -project PatiGo.xcodeproj -scheme PatiGo -configuration Release -sdk iphoneos CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO CONFIGURATION_BUILD_DIR="$(pwd)/out" build
           mkdir -p Payload
-          cp -r build/Release-iphoneos/PatiGo.app Payload/
+          cp -r out/PatiGo.app Payload/
           zip -r PatiGo.ipa Payload
 
       - name: IPA Dosyasını Yükle
