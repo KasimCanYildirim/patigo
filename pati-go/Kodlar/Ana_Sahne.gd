@@ -4,6 +4,7 @@ const KUTUCUK_SAHNE = preload("res://Sahneler/Kutucuk.tscn")
 const TOPLAM_KUTU = 46
 const KUTU_BOYUTU = 28.0
 const HARITA_YOLU = "res://Assets/pixel_harita.webp"
+const FONT_YOLU = "res://Assets/oyun_fontu.ttf"
 const MERKEZ_KONUM = Vector2(640, 360)
 
 const KARAKTERLER = [
@@ -84,6 +85,11 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	get_tree().root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	get_tree().root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+
+	if ResourceLoader.exists(FONT_YOLU):
+		var tema = Theme.new()
+		tema.default_font = load(FONT_YOLU)
+		get_tree().root.theme = tema
 
 	if arka_plan and ResourceLoader.exists(HARITA_YOLU):
 		arka_plan.texture = load(HARITA_YOLU)
@@ -253,7 +259,7 @@ func ust_butonlari_kur() -> void:
 	duraklat_butonu = Button.new()
 	duraklat_butonu.position = Vector2(1102, 16)
 	duraklat_butonu.size = Vector2(48, 42)
-	duraklat_butonu.text = "⏸️"
+	duraklat_butonu.text = "||"
 	duraklat_butonu.visible = false
 	duraklat_butonu.add_theme_font_size_override("font_size", 17)
 	rpg_buton_stili(duraklat_butonu, Color("#1c1917"), Color("#f59e0b"))
@@ -263,7 +269,7 @@ func ust_butonlari_kur() -> void:
 	rehber_butonu = Button.new()
 	rehber_butonu.position = Vector2(1158, 16)
 	rehber_butonu.size = Vector2(48, 42)
-	rehber_butonu.text = "❓"
+	rehber_butonu.text = "?"
 	rehber_butonu.add_theme_font_size_override("font_size", 18)
 	rpg_buton_stili(rehber_butonu, Color("#1c1917"), Color("#fbbf24"))
 	rehber_butonu.pressed.connect(func():
@@ -275,12 +281,12 @@ func ust_butonlari_kur() -> void:
 	ses_butonu = Button.new()
 	ses_butonu.position = Vector2(1214, 16)
 	ses_butonu.size = Vector2(48, 42)
-	ses_butonu.text = "🔊"
-	ses_butonu.add_theme_font_size_override("font_size", 18)
+	ses_butonu.text = "SES"
+	ses_butonu.add_theme_font_size_override("font_size", 13)
 	rpg_buton_stili(ses_butonu, Color("#1c1917"), Color("#b45309"))
 	ses_butonu.pressed.connect(func():
 		ses_acik = not ses_acik
-		ses_butonu.text = "🔊" if ses_acik else "🔇"
+		ses_butonu.text = "SES" if ses_acik else "YOK"
 		if ses_oynatici:
 			ses_oynatici.volume_db = -18.0 if ses_acik else -80.0
 		if sfx_oynatici:
@@ -314,14 +320,14 @@ func duraklat_paneli_kur() -> void:
 	duraklat_paneli.add_child(dikey)
 
 	var baslik = Label.new()
-	baslik.text = "⏸️ OYUN DURAKLATILDI"
+	baslik.text = "|| OYUN DURAKLATILDI"
 	baslik.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	baslik.add_theme_font_size_override("font_size", 24)
 	baslik.add_theme_color_override("font_color", Color("#fbbf24"))
 	dikey.add_child(baslik)
 
 	var devam_btn = Button.new()
-	devam_btn.text = "▶ DEVAM ET"
+	devam_btn.text = "> DEVAM ET"
 	devam_btn.custom_minimum_size = Vector2(240, 44)
 	devam_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	devam_btn.add_theme_font_size_override("font_size", 16)
@@ -330,7 +336,7 @@ func duraklat_paneli_kur() -> void:
 	dikey.add_child(devam_btn)
 
 	var yeniden_btn = Button.new()
-	yeniden_btn.text = "🔄 TURU SIFIRLA"
+	yeniden_btn.text = "TURU SIFIRLA"
 	yeniden_btn.custom_minimum_size = Vector2(240, 44)
 	yeniden_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	yeniden_btn.add_theme_font_size_override("font_size", 16)
@@ -343,7 +349,7 @@ func duraklat_paneli_kur() -> void:
 	dikey.add_child(yeniden_btn)
 
 	var menu_btn = Button.new()
-	menu_btn.text = "🏠 ANA MENÜYE DÖN"
+	menu_btn.text = "ANA MENÜYE DÖN"
 	menu_btn.custom_minimum_size = Vector2(240, 44)
 	menu_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	menu_btn.add_theme_font_size_override("font_size", 16)
@@ -376,7 +382,7 @@ func rehber_paneli_kur() -> void:
 	rehber_paneli.add_child(dikey)
 
 	var baslik = Label.new()
-	baslik.text = "📜 MACERA REHBERİ, EŞYALAR & KULLANIM"
+	baslik.text = "MACERA REHBERİ, EŞYALAR & KULLANIM"
 	baslik.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	baslik.add_theme_font_size_override("font_size", 21)
 	baslik.add_theme_color_override("font_color", Color("#fbbf24"))
@@ -393,13 +399,13 @@ func rehber_paneli_kur() -> void:
 	icerik.text += "• [b]Panzehir[/b] -> Zehirli Sarmaşık   |  [b]Çadır[/b] -> Şiddetli Fırtına   |  [b]Balta[/b] -> Devrilmiş Ağaç\n"
 	icerik.text += "• [b]Eski Anahtar[/b] -> Kilitli Geçit   |  [b]Kürek[/b] -> Çamur Bataklığı   |  [b]Et[/b] -> Vahşi Ayı\n"
 	icerik.text += "• [b]Şans Nalı[/b] -> Uğursuz Tuzak ve [color=#fbbf24][b]TÜM tehlikelerde tek seferlik joker[/b][/color] olarak çalışır!\n\n"
-	icerik.text += "[color=#93c5fd][b]2) ⚡ EŞYA KULLAN BUTONU NASIL KULLANILIR?[/b][/color]\n"
-	icerik.text += "Çantanda eşya varken zar atmadan önce [b]⚡ EŞYA KULLAN[/b] butonuna basarsan çantadaki ilk eşya harcanır:\n"
-	icerik.text += "• Canın 3'ten azsa: [color=#4ade80][b]+1 Can (❤️)[/b][/color] kazandırır.\n"
+	icerik.text += "[color=#93c5fd][b]2) [+] EŞYA KULLAN BUTONU NASIL KULLANILIR?[/b][/color]\n"
+	icerik.text += "Çantanda eşya varken zar atmadan önce [b][+] EŞYA KULLAN[/b] butonuna basarsan çantadaki ilk eşya harcanır:\n"
+	icerik.text += "• Canın 3'ten azsa: [color=#4ade80][b]+1 Can (♥)[/b][/color] kazandırır.\n"
 	icerik.text += "• Canın 3 (tam) ise: Bu tur zar adımına [color=#38bdf8][b]+2 Bonus Adım[/b][/color] ekler.\n\n"
 	icerik.text += "[color=#fb923c][b]3) DİĞER MEKANİKLER & KISAYOLLAR[/b][/color]\n"
-	icerik.text += "• [b]🎲 ZAR AT / 🔥 RİSKLİ (2x):[/b] 2x zarda 7+ toplamda +2 adım, çift 1 gelirse 1 adım geri.\n"
-	icerik.text += "• [b]🚩 Sancak & 🌀 Portal & ✨ Kader:[/b] Sahipsiz bölgeyi alırsın, portal yön çevirir, kader taşı sürpriz etki verir.\n"
+	icerik.text += "• [b]ZAR AT / RİSKLİ 2x:[/b] 2x zarda 7+ toplamda +2 adım, çift 1 gelirse 1 adım geri.\n"
+	icerik.text += "• [b]Sancak & Portal & Kader:[/b] Sahipsiz bölgeyi alırsın, portal yön çevirir, kader taşı sürpriz etki verir.\n"
 	icerik.text += "• [b]Kısayollar:[/b] [Space]/[Enter] Zar At  •  [Esc] Duraklat / Rehberi Kapat."
 	dikey.add_child(icerik)
 
@@ -449,7 +455,7 @@ func zafer_paneli_kur() -> void:
 	dikey.add_child(zafer_metni)
 
 	var tekrar_btn = Button.new()
-	tekrar_btn.text = "🔄 YENİ MACERA BAŞLAT"
+	tekrar_btn.text = "YENİ MACERA BAŞLAT"
 	tekrar_btn.custom_minimum_size = Vector2(250, 44)
 	tekrar_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	tekrar_btn.add_theme_font_size_override("font_size", 16)
@@ -458,7 +464,7 @@ func zafer_paneli_kur() -> void:
 	dikey.add_child(tekrar_btn)
 
 	var ana_menu_btn = Button.new()
-	ana_menu_btn.text = "🏠 ANA MENÜYE DÖN"
+	ana_menu_btn.text = "ANA MENÜYE DÖN"
 	ana_menu_btn.custom_minimum_size = Vector2(250, 40)
 	ana_menu_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	ana_menu_btn.add_theme_font_size_override("font_size", 15)
@@ -558,7 +564,7 @@ func lobi_ekrani_kur() -> void:
 	lobi_paneli.add_child(dikey)
 
 	var baslik = Label.new()
-	baslik.text = "⚔️ PATIGO: KADİM ORMAN YOLU ⚔️"
+	baslik.text = "PATIGO: KADİM ORMAN YOLU"
 	baslik.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	baslik.add_theme_font_size_override("font_size", 28)
 	baslik.add_theme_color_override("font_color", Color("#fbbf24"))
@@ -612,7 +618,7 @@ func lobi_ekrani_kur() -> void:
 	karakter_satirlarini_yenile(secici_kapsayici)
 
 	var baslat_btn = Button.new()
-	baslat_btn.text = "⚔️ MACERAYI BAŞLAT ⚔️"
+	baslat_btn.text = "MACERAYI BAŞLAT"
 	baslat_btn.custom_minimum_size = Vector2(290, 50)
 	baslat_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	baslat_btn.add_theme_font_size_override("font_size", 19)
@@ -659,7 +665,7 @@ func karakter_satirlarini_yenile(kapsayici: VBoxContainer) -> void:
 		satir.add_child(ikon)
 
 		var k_btn = Button.new()
-		k_btn.text = "◀ " + KARAKTERLER[k_idx]["ad"] + " ▶"
+		k_btn.text = "< " + KARAKTERLER[k_idx]["ad"] + " >"
 		k_btn.custom_minimum_size = Vector2(155, 36)
 		k_btn.add_theme_font_size_override("font_size", 14)
 		rpg_buton_stili(k_btn, Color("#292524"), KARAKTERLER[k_idx]["renk"])
@@ -853,15 +859,15 @@ func hasar_ver(oyuncu: Dictionary, sebep_metni: String) -> void:
 		oyuncu["zirh_aktif"] = false
 		efekt_sesi_cal(700.0, 2000)
 		parcacik_patlat(piyon_konum, Color("#60a5fa"), 20)
-		kayan_bildirim(piyon_konum, "🛡️ BLOK", Color("#60a5fa"))
-		arayuzu_guncelle("🛡️ Şövalye zırhı hasarı blokladı! (" + sebep_metni + ")")
+		kayan_bildirim(piyon_konum, "[ZIRH] BLOK", Color("#60a5fa"))
+		arayuzu_guncelle("Şövalye zırhı hasarı blokladı! (" + sebep_metni + ")")
 		return
 
 	oyuncu["can"] -= 1
 	parcacik_patlat(piyon_konum, Color("#ef4444"), 22)
-	kayan_bildirim(piyon_konum, "-1 ❤️", Color("#f87171"))
+	kayan_bildirim(piyon_konum, "-1 CAN", Color("#f87171"))
 	ekran_sarsintisi()
-	arayuzu_guncelle("⚠️ " + sebep_metni + " (-1 Can)")
+	arayuzu_guncelle("! " + sebep_metni + " (-1 Can)")
 	if oyuncu["can"] <= 0:
 		hud_guncelle()
 		await get_tree().create_timer(1.0).timeout
@@ -960,11 +966,10 @@ func alt_bilgi_guncelle() -> void:
 	var son_kutu = TOPLAM_KUTU - 1
 	alt_bilgi_etiketi.text = "Tur: " + str(tur_sayisi) + " | Sancak: " + str(sancak_sayisi) + " | Yön: " + yon_adi + " | Lider: " + lider["ad"] + " (" + str(en_iyi_mesafe) + "/" + str(son_kutu) + ")"
 
-# Sağ altta alt kenara hizalı, taşların üstüne çıkmayan butonlar
 func zar_butonu_duzenle() -> void:
 	zar_butonu.position = Vector2(1148, 662)
 	zar_butonu.size = Vector2(116, 42)
-	zar_butonu.text = "🎲 ZAR AT"
+	zar_butonu.text = "ZAR AT"
 	zar_butonu.add_theme_font_size_override("font_size", 15)
 	zar_butonu.add_theme_color_override("font_color", Color("#fef3c7"))
 	zar_butonu.add_theme_color_override("font_outline_color", Color("#271306"))
@@ -975,7 +980,7 @@ func riskli_zar_butonu_kur() -> void:
 	riskli_zar_butonu = Button.new()
 	riskli_zar_butonu.position = Vector2(1018, 662)
 	riskli_zar_butonu.size = Vector2(122, 42)
-	riskli_zar_butonu.text = "🔥 RİSKLİ 2x"
+	riskli_zar_butonu.text = "RİSKLİ 2x"
 	riskli_zar_butonu.add_theme_font_size_override("font_size", 13)
 	rpg_buton_stili(riskli_zar_butonu, Color("#7c2d12"), Color("#fb923c"))
 	riskli_zar_butonu.pressed.connect(func(): _zar_at_islemi(true))
@@ -985,7 +990,7 @@ func esya_butonu_kur() -> void:
 	esya_kullan_butonu = Button.new()
 	esya_kullan_butonu.position = Vector2(874, 662)
 	esya_kullan_butonu.size = Vector2(136, 42)
-	esya_kullan_butonu.text = "⚡ EŞYA KULLAN"
+	esya_kullan_butonu.text = "[+] EŞYA KULLAN"
 	esya_kullan_butonu.add_theme_font_size_override("font_size", 13)
 	rpg_buton_stili(esya_kullan_butonu, Color("#1e3a8a"), Color("#93c5fd"))
 	esya_kullan_butonu.pressed.connect(_on_esya_kullan_pressed)
@@ -995,7 +1000,7 @@ func yeniden_oyna_butonu_kur() -> void:
 	yeniden_oyna_butonu = Button.new()
 	yeniden_oyna_butonu.position = Vector2(540, 66)
 	yeniden_oyna_butonu.size = Vector2(200, 40)
-	yeniden_oyna_butonu.text = "🔄 YENİDEN OYNA"
+	yeniden_oyna_butonu.text = "YENİDEN OYNA"
 	yeniden_oyna_butonu.add_theme_font_size_override("font_size", 15)
 	rpg_buton_stili(yeniden_oyna_butonu, Color("#92400e"), Color("#fbbf24"))
 	yeniden_oyna_butonu.pressed.connect(oyunu_baslat)
@@ -1025,14 +1030,14 @@ func _on_esya_kullan_pressed() -> void:
 		oyuncu["can"] += 1
 		efekt_sesi_cal(680.0, 2000)
 		parcacik_patlat(piyon_konum, Color("#4ade80"), 18)
-		kayan_bildirim(piyon_konum, "+1 ❤️", Color("#4ade80"))
-		arayuzu_guncelle("💚 [" + esya_adi + "] harcandı: " + oyuncu["ad"] + " +1 Can kazandı!")
+		kayan_bildirim(piyon_konum, "+1 CAN", Color("#4ade80"))
+		arayuzu_guncelle("[" + esya_adi + "] harcandı: " + oyuncu["ad"] + " +1 Can kazandı!")
 	else:
 		ek_zar_bonusu += 2
 		efekt_sesi_cal(820.0, 2000)
 		parcacik_patlat(piyon_konum, Color("#38bdf8"), 18)
 		kayan_bildirim(piyon_konum, "+2 ZAR", Color("#38bdf8"))
-		arayuzu_guncelle("⚡ [" + esya_adi + "] harcandı: Bu tur zarın +2 bonus aldı!")
+		arayuzu_guncelle("[" + esya_adi + "] harcandı: Bu tur zarın +2 bonus aldı!")
 
 	hud_guncelle()
 	buton_durumlarini_guncelle()
@@ -1049,7 +1054,7 @@ func oyuncu_hud_olustur() -> void:
 
 	for i in range(oyuncu_sayisi):
 		var kart = PanelContainer.new()
-		kart.custom_minimum_size = Vector2(225, 54)
+		kart.custom_minimum_size = Vector2(235, 54)
 		var stil = StyleBoxFlat.new()
 		stil.bg_color = Color(0.08, 0.07, 0.10, 0.88)
 		stil.set_corner_radius_all(6)
@@ -1072,16 +1077,16 @@ func oyuncu_hud_olustur() -> void:
 func hud_guncelle() -> void:
 	for i in range(oyuncu_sayisi):
 		var o = oyuncular[i]
-		var kalpler = "❤️".repeat(o["can"])
-		var zirh_ikon = "🛡️ " if o.get("zirh_aktif", false) else ""
+		var kalpler = "♥ ".repeat(o["can"])
+		var zirh_ikon = "[ZIRH] " if o.get("zirh_aktif", false) else ""
 		var esyalar = "Boş"
 		if o["envanter"].size() > 0:
 			var adlar: Array = []
 			for e_id in o["envanter"]:
 				adlar.append(esya_isimleri[e_id])
 			esyalar = ", ".join(adlar)
-		var aktif = "▶ " if i == siradaki_oyuncu else ""
-		oyuncu_kartlari[i].text = aktif + o["ad"] + " " + zirh_ikon + kalpler + "\nÇanta: " + esyalar
+		var aktif = ">> " if i == siradaki_oyuncu else ""
+		oyuncu_kartlari[i].text = aktif + o["ad"] + "  " + zirh_ikon + kalpler + "\nÇanta: " + esyalar
 
 func karsilasma_kontrol(aktif_oyuncu: Dictionary) -> void:
 	var rakipler: Array = []
@@ -1094,20 +1099,20 @@ func karsilasma_kontrol(aktif_oyuncu: Dictionary) -> void:
 	var piyon_konum = piyon_gorselleri[aktif_oyuncu["id"]].position
 	efekt_sesi_cal(560.0, 1500)
 	parcacik_patlat(piyon_konum, Color("#fb923c"), 18)
-	kayan_bildirim(piyon_konum, "⚔️ ÇARPIŞMA", Color("#fb923c"))
+	kayan_bildirim(piyon_konum, "ÇARPIŞMA!", Color("#fb923c"))
 
 	var rakip: Dictionary = rakipler[0]
 	var mevcut_kutu = kutular[aktif_oyuncu["kutu_index"]]
 	if mevcut_kutu.sahip_id != -1 and mevcut_kutu.sahip_id != aktif_oyuncu["id"]:
 		mevcut_kutu.sahiplen(aktif_oyuncu["id"], aktif_oyuncu["renk"])
-		kayan_bildirim(piyon_konum, "🚩 SANCAK KAPILDI", aktif_oyuncu["renk"].lightened(0.3))
-		arayuzu_guncelle("⚔️ " + aktif_oyuncu["ad"] + ", " + rakip["ad"] + " ile çarpışıp sancağı kaptı!")
+		kayan_bildirim(piyon_konum, "SANCAK KAPILDI", aktif_oyuncu["renk"].lightened(0.3))
+		arayuzu_guncelle(aktif_oyuncu["ad"] + ", " + rakip["ad"] + " ile çarpışıp sancağı kaptı!")
 	else:
 		var geri_yon = -yon
 		rakip["kutu_index"] = clampi(rakip["kutu_index"] + geri_yon * 2, 0, TOPLAM_KUTU - 1)
 		await piyon_hedef_konumunu_ayarla(rakip["id"], true)
-		kayan_bildirim(piyon_gorselleri[rakip["id"]].position, "↩️ -2 ADIM", Color("#fb923c"))
-		arayuzu_guncelle("⚔️ " + aktif_oyuncu["ad"] + " çarpışmada " + rakip["ad"] + "'ı 2 kare itti!")
+		kayan_bildirim(piyon_gorselleri[rakip["id"]].position, "-2 ADIM", Color("#fb923c"))
+		arayuzu_guncelle(aktif_oyuncu["ad"] + " çarpışmada " + rakip["ad"] + "'ı 2 kare itti!")
 
 	await get_tree().create_timer(0.85).timeout
 
@@ -1120,8 +1125,8 @@ func zaferi_kutla(oyuncu: Dictionary) -> void:
 	yeniden_oyna_butonu.visible = true
 	efekt_sesi_cal(980.0, 5000)
 	parcacik_patlat(piyon_gorselleri[oyuncu["id"]].position, Color("#fbbf24"), 32)
-	arayuzu_guncelle("🏆 TEBRİKLER! " + oyuncu["ad"] + " OYUNU KAZANDI! 🏆")
-	zafer_metni.text = "🏆 ZAFER! 🏆\n" + oyuncu["ad"] + "\nKadim Tapınağa Ulaştı!"
+	arayuzu_guncelle("TEBRİKLER! " + oyuncu["ad"] + " OYUNU KAZANDI!")
+	zafer_metni.text = "ZAFER!\n" + oyuncu["ad"] + "\nKadim Tapınağa Ulaştı!"
 	zafer_paneli.visible = true
 
 func _zar_at_islemi(riskli: bool) -> void:
@@ -1146,7 +1151,7 @@ func _zar_at_islemi(riskli: bool) -> void:
 		if z1 == 1 and z2 == 1:
 			hareket_yonu = -yon
 			toplam_adim = 1
-			kayan_bildirim(piyon_gorselleri[oyuncu["id"]].position, "💥 ÇİFT 1 (-1)", Color("#f87171"))
+			kayan_bildirim(piyon_gorselleri[oyuncu["id"]].position, "ÇİFT 1 (-1)", Color("#f87171"))
 			aciklama = oyuncu["ad"] + " çift 1 attı! 1 adım geri düştü!"
 		else:
 			var bonus = 2 if toplam >= 7 else 0
@@ -1233,7 +1238,7 @@ func kutu_etkisini_uygula(oyuncu: Dictionary) -> void:
 				oyuncu["envanter"].erase(9)
 				efekt_sesi_cal(660.0, 2000)
 				parcacik_patlat(piyon_konum, Color("#fbbf24"), 16)
-				kayan_bildirim(piyon_konum, "🍀 ŞANS NALI", Color("#fbbf24"))
+				kayan_bildirim(piyon_konum, "ŞANS NALI", Color("#fbbf24"))
 				arayuzu_guncelle(oyuncu["ad"] + " tehlikeyi [Şans Nalı] ile savuşturdu!")
 			else:
 				await hasar_ver(oyuncu, "TEHLİKE: " + tehlike_isimleri[tehlike_id])
@@ -1245,14 +1250,14 @@ func kutu_etkisini_uygula(oyuncu: Dictionary) -> void:
 				kutu.sahiplen(oyuncu["id"], oyuncu["renk"])
 				efekt_sesi_cal(600.0, 1800)
 				parcacik_patlat(piyon_konum, oyuncu["renk"], 18)
-				kayan_bildirim(piyon_konum, "🚩 SANCAK", oyuncu["renk"].lightened(0.3))
+				kayan_bildirim(piyon_konum, "SANCAK ALINDI", oyuncu["renk"].lightened(0.3))
 				arayuzu_guncelle(oyuncu["ad"] + " bu bölgeyi ele geçirdi!")
 			elif kutu.sahip_id != oyuncu["id"]:
 				if oyuncu["sinif"] == "Haydut" and randf() < 0.5:
 					efekt_sesi_cal(760.0, 1600)
 					parcacik_patlat(piyon_konum, Color("#facc15"), 16)
-					kayan_bildirim(piyon_konum, "🗡️ KAÇIŞ", Color("#facc15"))
-					arayuzu_guncelle("🗡️ Haydut çevikliğiyle rakip bölgesinden ceza almadan geçti!")
+					kayan_bildirim(piyon_konum, "KAÇIŞ!", Color("#facc15"))
+					arayuzu_guncelle("Haydut çevikliğiyle rakip bölgesinden ceza almadan geçti!")
 				else:
 					kamera_odakla(piyon_konum, 1.08, 0.2)
 					await hasar_ver(oyuncu, oyuncu["ad"] + " rakip bölgesine bastı")
@@ -1263,10 +1268,10 @@ func kutu_etkisini_uygula(oyuncu: Dictionary) -> void:
 			kamera_odakla(piyon_konum, 1.12, 0.2)
 			yon *= -1
 			parcacik_patlat(piyon_konum, Color("#c084fc"), 24)
-			kayan_bildirim(piyon_konum, "🌀 YÖN DEĞİŞTİ", Color("#d8b4fe"))
+			kayan_bildirim(piyon_konum, "YÖN DEĞİŞTİ", Color("#d8b4fe"))
 			ekran_sarsintisi()
 			var yeni_yon = "İleri -> (Hedef: " + str(TOPLAM_KUTU - 1) + ")" if yon == 1 else "TERS <- (Hedef: 0)"
-			arayuzu_guncelle("🌀 DÜNYA TERSİNE DÖNDÜ! Yeni yön: " + yeni_yon)
+			arayuzu_guncelle("DÜNYA TERSİNE DÖNDÜ! Yeni yön: " + yeni_yon)
 			await get_tree().create_timer(1.3).timeout
 
 		5:
@@ -1276,8 +1281,8 @@ func kutu_etkisini_uygula(oyuncu: Dictionary) -> void:
 			parcacik_patlat(piyon_konum, Color("#f472b6"), 24)
 			match kader:
 				0:
-					kayan_bildirim(piyon_konum, "✨ +3 LÜTUF", Color("#f472b6"))
-					arayuzu_guncelle("✨ Kader Taşı: " + oyuncu["ad"] + " +3 adım rüzgarı yakaladı!")
+					kayan_bildirim(piyon_konum, "+3 LÜTUF", Color("#f472b6"))
+					arayuzu_guncelle("Kader Taşı: " + oyuncu["ad"] + " +3 adım rüzgarı yakaladı!")
 					await adim_adim_ilerle(oyuncu["id"], 3, yon)
 					var bitis_k = (TOPLAM_KUTU - 1) if yon == 1 else 0
 					if oyuncu["kutu_index"] == bitis_k:
@@ -1286,12 +1291,12 @@ func kutu_etkisini_uygula(oyuncu: Dictionary) -> void:
 				1:
 					if oyuncu["can"] < 3:
 						oyuncu["can"] += 1
-						kayan_bildirim(piyon_konum, "✨ +1 ❤️", Color("#4ade80"))
-						arayuzu_guncelle("✨ Kader Taşı: Şifalı pınar " + oyuncu["ad"] + "'a +1 Can verdi!")
+						kayan_bildirim(piyon_konum, "+1 CAN", Color("#4ade80"))
+						arayuzu_guncelle("Kader Taşı: Şifalı pınar " + oyuncu["ad"] + "'a +1 Can verdi!")
 					else:
 						ek_zar_bonusu += 2
-						kayan_bildirim(piyon_konum, "✨ +2 ZAR", Color("#38bdf8"))
-						arayuzu_guncelle("✨ Kader Taşı: " + oyuncu["ad"] + " sıradaki zarına +2 bonus aldı!")
+						kayan_bildirim(piyon_konum, "+2 ZAR", Color("#38bdf8"))
+						arayuzu_guncelle("Kader Taşı: " + oyuncu["ad"] + " sıradaki zarına +2 bonus aldı!")
 				2:
 					var hedef_kutu = null
 					for k in kutular:
@@ -1300,11 +1305,11 @@ func kutu_etkisini_uygula(oyuncu: Dictionary) -> void:
 							break
 					if hedef_kutu:
 						hedef_kutu.sahiplen(oyuncu["id"], oyuncu["renk"])
-						kayan_bildirim(piyon_konum, "🚩 BASKIN", Color("#fbbf24"))
-						arayuzu_guncelle("✨ Kader Taşı: " + oyuncu["ad"] + " uzaktaki bir sancağı ele geçirdi!")
+						kayan_bildirim(piyon_konum, "BASKIN!", Color("#fbbf24"))
+						arayuzu_guncelle("Kader Taşı: " + oyuncu["ad"] + " uzaktaki bir sancağı ele geçirdi!")
 					else:
-						kayan_bildirim(piyon_konum, "✨ KADER", Color("#f472b6"))
-						arayuzu_guncelle("✨ Kader Taşı parladı ama ele geçirilecek rakip sancağı bulunamadı.")
+						kayan_bildirim(piyon_konum, "KADER", Color("#f472b6"))
+						arayuzu_guncelle("Kader Taşı parladı ama ele geçirilecek rakip sancağı bulunamadı.")
 				3:
 					var geride_rakip = null
 					for o in oyuncular:
@@ -1314,8 +1319,8 @@ func kutu_etkisini_uygula(oyuncu: Dictionary) -> void:
 					if geride_rakip:
 						geride_rakip["kutu_index"] = clampi(geride_rakip["kutu_index"] - yon * 2, 0, TOPLAM_KUTU - 1)
 						await piyon_hedef_konumunu_ayarla(geride_rakip["id"], true)
-						kayan_bildirim(piyon_gorselleri[geride_rakip["id"]].position, "🌑 -2 İTİLDİ", Color("#c084fc"))
-						arayuzu_guncelle("✨ Kader Taşı: Gölge dalgası " + geride_rakip["ad"] + "'ı 2 kare geriye itti!")
+						kayan_bildirim(piyon_gorselleri[geride_rakip["id"]].position, "-2 İTİLDİ", Color("#c084fc"))
+						arayuzu_guncelle("Kader Taşı: Gölge dalgası " + geride_rakip["ad"] + "'ı 2 kare geriye itti!")
 			hud_guncelle()
 			await get_tree().create_timer(1.1).timeout
 
