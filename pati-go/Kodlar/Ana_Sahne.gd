@@ -30,6 +30,7 @@ var oyuncular: Array = []
 var piyon_gorselleri: Array = []
 var piyon_icerikleri: Array = []
 var oyuncu_kartlari: Array = []
+var oyuncu_kalp_kutulari: Array = []
 
 var siradaki_oyuncu: int = 0
 var tur_sayisi: int = 1
@@ -161,6 +162,7 @@ func ana_menuye_don() -> void:
 		hud_kapsayici.queue_free()
 		hud_kapsayici = null
 	oyuncu_kartlari.clear()
+	oyuncu_kalp_kutulari.clear()
 
 	durum_yazisi.visible = false
 	alt_bilgi_etiketi.visible = false
@@ -401,7 +403,7 @@ func rehber_paneli_kur() -> void:
 	icerik.text += "• [b]Şans Nalı[/b] -> Uğursuz Tuzak ve [color=#fbbf24][b]TÜM tehlikelerde tek seferlik joker[/b][/color] olarak çalışır!\n\n"
 	icerik.text += "[color=#93c5fd][b]2) [+] EŞYA KULLAN BUTONU NASIL KULLANILIR?[/b][/color]\n"
 	icerik.text += "Çantanda eşya varken zar atmadan önce [b][+] EŞYA KULLAN[/b] butonuna basarsan çantadaki ilk eşya harcanır:\n"
-	icerik.text += "• Canın 3'ten azsa: [color=#4ade80][b]+1 Can (♥)[/b][/color] kazandırır.\n"
+	icerik.text += "• Canın 3'ten azsa: [color=#4ade80][b]+1 Can[/b][/color] kazandırır.\n"
 	icerik.text += "• Canın 3 (tam) ise: Bu tur zar adımına [color=#38bdf8][b]+2 Bonus Adım[/b][/color] ekler.\n\n"
 	icerik.text += "[color=#fb923c][b]3) DİĞER MEKANİKLER & KISAYOLLAR[/b][/color]\n"
 	icerik.text += "• [b]ZAR AT / RİSKLİ 2x:[/b] 2x zarda 7+ toplamda +2 adım, çift 1 gelirse 1 adım geri.\n"
@@ -1042,10 +1044,35 @@ func _on_esya_kullan_pressed() -> void:
 	hud_guncelle()
 	buton_durumlarini_guncelle()
 
+func piksel_kalp_uret(dolu: bool) -> ImageTexture:
+	var img = Image.create(9, 8, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var sekil = [
+		"011000110",
+		"122101221",
+		"132212221",
+		"122222221",
+		"012222210",
+		"001222100",
+		"000121000",
+		"000010000"
+	]
+	var kenar = Color("#18181b")
+	var ana = Color("#ef4444") if dolu else Color("#3f3f46")
+	var parlak = Color("#fca5a5") if dolu else Color("#52525b")
+	for y in range(8):
+		for x in range(9):
+			var c = sekil[y][x]
+			if c == "1": img.set_pixel(x, y, kenar)
+			elif c == "2": img.set_pixel(x, y, ana)
+			elif c == "3": img.set_pixel(x, y, parlak)
+	return ImageTexture.create_from_image(img)
+
 func oyuncu_hud_olustur() -> void:
 	if hud_kapsayici:
 		hud_kapsayici.queue_free()
 	oyuncu_kartlari.clear()
+	oyuncu_kalp_kutulari.clear()
 
 	hud_kapsayici = VBoxContainer.new()
 	hud_kapsayici.position = Vector2(16, 16)
@@ -1054,7 +1081,7 @@ func oyuncu_hud_olustur() -> void:
 
 	for i in range(oyuncu_sayisi):
 		var kart = PanelContainer.new()
-		kart.custom_minimum_size = Vector2(235, 54)
+		kart.custom_minimum_size = Vector2(245, 58)
 		var stil = StyleBoxFlat.new()
 		stil.bg_color = Color(0.08, 0.07, 0.10, 0.88)
 		stil.set_corner_radius_all(6)
@@ -1066,18 +1093,45 @@ func oyuncu_hud_olustur() -> void:
 		stil.content_margin_bottom = 4
 		kart.add_theme_stylebox_override("panel", stil)
 
-		var bilgi = Label.new()
-		bilgi.add_theme_font_size_override("font_size", 11)
-		bilgi.add_theme_color_override("font_color", Color("#f8fafc"))
-		kart.add_child(bilgi)
+		var ic_dikey = VBoxContainer.new()
+		ic_dikey.add_theme_constant_override("separation", 2)
+		kart.add_child(ic_dikey)
+
+		var ust_satir = HBoxContainer.new()
+		ust_satir.add_theme_constant_override("separation", 6)
+		ic_dikey.add_child(ust_satir)
+
+		var ad_etiket = Label.new()
+		ad_etiket.add_theme_font_size_override("font_size", 11)
+		ad_etiket.add_theme_color_override("font_color", Color("#f8fafc"))
+		ust_satir.add_child(ad_etiket)
+
+		var kalp_satiri = HBoxContainer.new()
+		kalp_satiri.add_theme_constant_override("separation", 3)
+		ust_satir.add_child(kalp_satiri)
+
+		var kalpler_dizisi: Array = []
+		for k in range(3):
+			var k_resim = TextureRect.new()
+			k_resim.custom_minimum_size = Vector2(14, 12)
+			k_resim.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			k_resim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			k_resim.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			kalp_satiri.add_child(k_resim)
+			kalpler_dizisi.append(k_resim)
+
+		var canta_etiket = Label.new()
+		canta_etiket.add_theme_font_size_override("font_size", 11)
+		canta_etiket.add_theme_color_override("font_color", Color("#cbd5e1"))
+		ic_dikey.add_child(canta_etiket)
 
 		hud_kapsayici.add_child(kart)
-		oyuncu_kartlari.append(bilgi)
+		oyuncu_kartlari.append({"ad": ad_etiket, "canta": canta_etiket})
+		oyuncu_kalp_kutulari.append(kalpler_dizisi)
 
 func hud_guncelle() -> void:
 	for i in range(oyuncu_sayisi):
 		var o = oyuncular[i]
-		var kalpler = "♥ ".repeat(o["can"])
 		var zirh_ikon = "[ZIRH] " if o.get("zirh_aktif", false) else ""
 		var esyalar = "Boş"
 		if o["envanter"].size() > 0:
@@ -1086,7 +1140,10 @@ func hud_guncelle() -> void:
 				adlar.append(esya_isimleri[e_id])
 			esyalar = ", ".join(adlar)
 		var aktif = ">> " if i == siradaki_oyuncu else ""
-		oyuncu_kartlari[i].text = aktif + o["ad"] + "  " + zirh_ikon + kalpler + "\nÇanta: " + esyalar
+		oyuncu_kartlari[i]["ad"].text = aktif + o["ad"] + " " + zirh_ikon
+		oyuncu_kartlari[i]["canta"].text = "Çanta: " + esyalar
+		for k in range(3):
+			oyuncu_kalp_kutulari[i][k].texture = piksel_kalp_uret(k < o["can"])
 
 func karsilasma_kontrol(aktif_oyuncu: Dictionary) -> void:
 	var rakipler: Array = []
